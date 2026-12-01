@@ -8,6 +8,7 @@ A arquitetura adequada depende de requisitos, custo total de propriedade, capaci
 | Lake + DW | Capacidade analítica dedicada ou variável; cópias adicionais | Concorrência SQL, cargas, distribuição | Spark, SQL e modelagem | BI corporativo recorrente |
 | Lakehouse | Computação e armazenamento desacoplados; manutenção de tabelas | Commits, arquivos pequenos, metadados, compatibilidade | Spark, catálogo e formato de tabela | Atualizações e histórico em armazenamento aberto |
 | Serverless por eventos | Custo por uso; pode crescer por invocação e orquestração | Quotas, backlog, partições quentes, concorrência | Estados, idempotência e falhas distribuídas | Chegadas variáveis e resposta assíncrona |
+| IA e serving operacional | Capacidade online, armazenamento derivado, APIs e inferência | Latência de cauda, chaves quentes, atualização de índices, quotas | Dados, APIs, integração e ML conforme escopo | Produtos digitais, automações e IA |
 
 ## Decisões condicionais
 
@@ -17,6 +18,9 @@ A arquitetura adequada depende de requisitos, custo total de propriedade, capaci
 - Batch versus eventos: consolidar trabalho para reduzir overhead versus disponibilizar dados após chegada; avaliar SLA, volume e amplificação de custos.
 - Batch incremental versus CDC: cursor adequado quando mudanças são identificáveis; CDC pode capturar exclusões e reduzir atraso, mas exige retenção de logs, compatibilidade e reconciliação.
 - Serviços gerenciados versus operação própria: reduzir tarefas de infraestrutura pode aumentar dependência do serviço, restrições de configuração e custo variável.
+
+- Consulta analítica versus serving online: separar processamento histórico do caminho crítico de requisição; avaliar custo de projeções e defasagem.
+- RAG versus ML preditivo: recuperação de documentos autorizados versus atributos versionados e inferência; adotar conforme requisito.
 
 Escala deve ser avaliada em diferentes dimensões: volume de dados, quantidade de fontes, concorrência de execução, consumidores, diversidade de modelos e capacidade de sustentação. Custo deve incluir operação humana, reprocessamento, indisponibilidade, transferência, retenção e manutenção. A comparação financeira requer região, preços e workload reais; não há valores absolutos estimados aqui.
 

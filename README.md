@@ -10,6 +10,7 @@ Portfólio de decisões de arquitetura de dados, com foco em adequação ao neg�
 | [Data Lake + Data Warehouse](architectures/data-lake-warehouse/README.md) | BI corporativo, integração e modelagem dimensional | Referência baseada em padrões de experiência prática |
 | [Lakehouse com Iceberg](architectures/lakehouse/README.md) | Evolução de Parquet para gerenciamento transacional | Proposta de evolução |
 | [Data Lake serverless](architectures/serverless-data-lake/README.md) | Demanda variável e acionamento por eventos | Referência conceitual com serviços conhecidos na prática |
+| [Plataforma de dados para IA e operação](architectures/ai-operational-serving/README.md) | APIs, aplicações, IA e ativação operacional | Proposta arquitetural independente |
 
 ## Visão estratégica
 
@@ -27,6 +28,3 @@ Referência: [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellar
 
 [Estudos de serviços AWS](https://github.com/KetlenGeo/aws-data-architecture-portfolio) · [Pipeline integrado demonstrativo](https://github.com/KetlenGeo/end-to-end-data-pipeline)
 
-## Direitos autorais
-
-Conteúdo original reservado, para demonstração profissional. Consulte [NOTICE](NOTICE.md).
