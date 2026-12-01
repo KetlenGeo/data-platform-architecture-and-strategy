@@ -26,5 +26,5 @@ Referência: [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellar
 
 ## Portfólio complementar
 
-[Estudos de serviços AWS](https://github.com/KetlenGeo/aws-data-architecture-portfolio) · [Pipeline integrado demonstrativo](https://github.com/KetlenGeo/end-to-end-data-pipeline)
+[Pipeline integrado demonstrativo](https://github.com/KetlenGeo/end-to-end-data-pipeline)
 
