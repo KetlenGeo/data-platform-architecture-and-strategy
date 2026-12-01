@@ -10,82 +10,9 @@ Uma plataforma de serviços digitais precisa disponibilizar informações em um 
 
 Os caminhos de consumo são alternativas combináveis, não uma obrigação de provisionar todos os serviços.
 
-```mermaid
-flowchart TB
- subgraph SOURCE["Origens e ingestão"]
- DB[(Bancos transacionais)] --> DMS[DMS CDC quando compatível]
- DB --> BAT[Glue batch]
- DOC[Documentos e APIs] --> BAT
- DOM[Eventos de domínio] --> EV[EventBridge]
- end
- subgraph CONTROL["Orquestração e estado"]
- EV --> SF[Step Functions]
- SCH[EventBridge Scheduler] --> SF
- SF --> ST[(DynamoDB: checkpoints e estados)]
- end
- subgraph LAKE["Plataforma histórica"]
- DMS --> B[(S3 Bronze)]
- BAT --> B
- B --> P[Glue ou EMR Spark]
- P --> S[(S3 Silver)]
- S --> Q[Transformação, qualidade e contratos]
- Q -->|Aprovado| G[(S3 Gold versionada)]
- Q -->|Rejeitado| X[(Quarentena)]
- G -. Metadados .-> CAT[Glue Data Catalog]
- end
- SF -. Coordena .-> BAT
- SF -. Coordena .-> P
- SF -. Coordena .-> Q
- subgraph PUB["Ativação e publicação"]
- G --> OUT[Publicador: manifesto e versão]
- OUT --> BUS[EventBridge]
- BUS --> QUE[SQS: filas por destino]
- QUE --> WK[Workers Lambda ou jobs de carga]
- QUE --> DLQ[DLQ]
- OUT -. Estado .-> ST
- end
- subgraph SERVE["Projeções especializadas"]
- WK --> DD[(DynamoDB: leitura por chave)]
- WK --> EMB[Bedrock: embeddings]
- EMB --> IDX[(OpenSearch: texto e vetores)]
- WK --> INT[Conectores / reverse ETL]
- G --> OFF[(S3: features históricas)]
- OFF --> FS[SageMaker Feature Store online]
- end
- subgraph APP["Consumo operacional e IA"]
- SITE[Site e aplicativo] --> API[API Gateway / autenticação]
- API --> FN[Lambda ou serviço de aplicação]
- FN --> DD
- FN --> IDX
- API --> RAG[Serviço RAG]
- RAG --> IDX
- RAG --> GEN[Bedrock: geração]
- OFF --> ML[SageMaker: treinamento e inferência]
- FS --> ML
- API --> ML
- INT --> OPS[CRM / ERP / automações]
- OPS -. Eventos de retorno .-> DOM
- end
- subgraph OPSCTRL["Controles transversais"]
- IAM[IAM / KMS / Secrets Manager / rede]
- OBS[CloudWatch / métricas e traces] --> ALERT[SNS / incidentes]
- AUD[(Auditoria: lote, versão e destino)]
- COST[Budgets / Cost Explorer / tags]
- end
- IAM -. Autorização .-> API
- IAM -. Governança .-> CAT
- IAM -. Escopo de acesso .-> IDX
- WK -. Telemetria .-> OBS
- FN -. Telemetria .-> OBS
- RAG -. Telemetria .-> OBS
- ML -. Telemetria .-> OBS
- DLQ --> ALERT
- OUT -. Registro .-> AUD
- WK -. Confirmação .-> AUD
- COST -. Custos .-> GEN
- COST -. Custos .-> ML
- COST -. Custos .-> IDX
-```
+[![Plataforma de dados para IA e operação — arquitetura de referência](../../assets/diagrams/ai-operational-serving.svg)](../../assets/diagrams/ai-operational-serving.svg)
+
+*Clique no diagrama para abrir em tamanho integral.*
 
 ## Fluxo e decisões
 

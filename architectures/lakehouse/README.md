@@ -8,49 +8,11 @@ Uma plataforma fictícia mantém arquivos Parquet analíticos e passa a exigir a
 
 ## Arquitetura ponta a ponta
 
-Setas contínuas representam fluxos de dados ou comandos; tracejadas representam vínculos de controle, metadados ou telemetria. Controles transversais aplicam-se ao pipeline, não apenas aos vínculos exemplificados.
+As setas horizontais representam o fluxo principal. Os painéis superiores descrevem o controle de execução; os inferiores resumem controles aplicáveis a todo o pipeline.
 
-```mermaid
-flowchart TB
- subgraph Control["Plano de controle"]
- O[Orquestração / Glue Workflows] --> L[Controle de lote e estados]
- L --> E[EMR Spark + Iceberg]
- L --> M[Jobs de manutenção programados]
- M --> V[Compactação e retenção de snapshots]
- end
- subgraph Data["Plano de dados"]
- F[Fontes batch] --> I[Glue / extração incremental]
- I --> B[(S3 Bronze / Parquet)]
- B --> P[Spark: padronização e MERGE]
- P --> Q[Qualidade e reconciliação]
- Q -->|Aprovado| S[(S3 Silver / Iceberg)]
- Q -->|Rejeitado| X[(Quarentena)]
- S --> GJ[Spark: modelagem e publicação]
- GJ --> G[(S3 Gold / Iceberg)]
- S -. Metadados .-> C[Glue Data Catalog]
- G -. Metadados .-> C
- G --> A[Athena / engine compatível]
- C -. Catálogo .-> A
- A --> BI[BI e analytics]
- end
- E -. Executa .-> P
- E -. Executa .-> GJ
- V -. Manutenção .-> S
- V -. Manutenção .-> G
- subgraph Ops["Controles transversais"]
- H[CloudWatch] --> N[SNS / alertas]
- U[(Auditoria: lote e snapshot)]
- K[IAM / KMS / Lake Formation quando aplicável]
- Z[Budgets / Cost Explorer / tags]
- end
- P -. Métricas .-> H
- GJ -. Métricas .-> H
- L -. Registro .-> U
- GJ -. Snapshot .-> U
- K -. Governança .-> C
- Z -. Custos .-> E
- Z -. Custos .-> M
-```
+[![Lakehouse com Apache Iceberg — arquitetura de referência](../../assets/diagrams/lakehouse.svg)](../../assets/diagrams/lakehouse.svg)
+
+*Clique no diagrama para abrir em tamanho integral.*
 
 ## Fluxo e decisões técnicas
 

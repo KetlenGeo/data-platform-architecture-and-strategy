@@ -8,52 +8,11 @@ Uma operação fictícia consolida dados diariamente para análise de produtivid
 
 ## Arquitetura ponta a ponta
 
-Setas contínuas representam fluxos de dados ou comandos; tracejadas representam vínculos de controle, metadados ou telemetria. Controles transversais aplicam-se ao pipeline, não apenas aos vínculos exemplificados.
+As setas horizontais representam o fluxo principal. Os painéis superiores descrevem o controle de execução; os inferiores resumem controles aplicáveis a todo o pipeline.
 
-```mermaid
-flowchart TB
- subgraph Control["Plano de controle"]
- O[Orquestrador externo] --> L[Estado do lote e watermark]
- L --> E[EMR temporário]
- E --> T[Encerramento normal e auto-termination]
- R[EventBridge Scheduler] --> W[Lambda fiscal de clusters]
- W --> V[Tags, idade, steps e estado]
- V -->|Elegível| T
- V -->|Ambíguo| N[SNS / alerta]
- end
- subgraph Data["Plano de dados"]
- F[Fontes] --> I[Extração full ou incremental]
- I --> B[(S3 Bronze)]
- B --> P[EMR Spark: padronização]
- P --> S[(S3 Silver)]
- S --> Q[EMR Spark: qualidade e agregação]
- Q -->|Aprovado| G[(S3 Gold / Parquet)]
- Q -->|Rejeitado| X[(S3 quarentena)]
- G --> A[Athena workgroup]
- A --> BI[Consumo analítico]
- G -. Somente Gold .-> C[Glue Crawler]
- C --> D[Glue Data Catalog Gold]
- D -. Metadados .-> A
- end
- E -. Executa .-> P
- E -. Executa .-> Q
- L -. Identidade do lote .-> I
- Q -. Resultado .-> L
- subgraph Ops["Controles transversais"]
- H[CloudWatch: logs e métricas] --> N
- U[(Auditoria de execução)]
- K[IAM / KMS / Secrets Manager]
- Z[Budgets / Cost Explorer / tags]
- Y[S3 Lifecycle]
- end
- P -. Telemetria .-> H
- Q -. Telemetria .-> H
- L -. Registro .-> U
- W -. Registro .-> U
- K -. Acesso restrito .-> G
- Z -. Custos .-> E
- Y -. Retenção .-> B
-```
+[![Data Lake batch — arquitetura de referência](../../assets/diagrams/batch-data-lake.svg)](../../assets/diagrams/batch-data-lake.svg)
+
+*Clique no diagrama para abrir em tamanho integral.*
 
 ## Fluxo e decisões técnicas
 

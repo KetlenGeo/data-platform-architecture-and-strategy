@@ -8,54 +8,11 @@ Uma empresa fictícia integra vendas e pagamentos para BI corporativo. Hipótese
 
 ## Arquitetura ponta a ponta
 
-Setas contínuas representam fluxos de dados ou comandos; tracejadas representam vínculos de controle, metadados ou telemetria. Controles transversais aplicam-se ao pipeline, não apenas aos vínculos exemplificados.
+As setas horizontais representam o fluxo principal. Os painéis superiores descrevem o controle de execução; os inferiores resumem controles aplicáveis a todo o pipeline.
 
-```mermaid
-flowchart TB
- subgraph Control["Plano de controle"]
- W[Glue Workflows / triggers] --> L[Controle de lote e watermark]
- L --> E[Job de integração: submeter e acompanhar EMR]
- L --> J[Glue Job de carga SQL]
- R[EventBridge Scheduler] --> M[Lambda fiscal de clusters]
- M --> T[Encerramento condicionado]
- E --> T
- end
- subgraph Data["Plano de dados"]
- F[Bancos e APIs] --> I[Glue Jobs: full ou incremental]
- I --> B[(S3 Bronze)]
- B --> P[EMR Spark: Bronze para Silver]
- P --> Q[Validação e deduplicação]
- Q -->|Aprovado| S[(S3 Silver)]
- Q -->|Rejeitado| X[(Quarentena)]
- S --> C[Glue Job / COPY]
- C --> ST[(Redshift Staging)]
- ST --> SQL[SQL: MERGE e modelagem dimensional]
- SQL --> G[(Redshift Gold)]
- G --> DM[Data marts / views]
- DM --> BI[BI corporativo]
- S -. Registro técnico .-> CAT[Glue Data Catalog]
- end
- W -. Dispara .-> I
- E -. Executa .-> P
- J -. Executa .-> C
- SQL -. Reconciliação .-> L
- subgraph Ops["Controles transversais"]
- H[CloudWatch / métricas SQL] --> N[SNS / alertas]
- A[(Auditoria e checkpoints)]
- K[IAM / KMS / Secrets Manager]
- Z[Budgets / Cost Explorer / tags]
- Y[S3 Lifecycle]
- end
- I -. Logs .-> H
- P -. Logs .-> H
- SQL -. Métricas .-> H
- L -. Registro .-> A
- M -. Registro .-> A
- K -. Papéis SQL .-> G
- Z -. Custos .-> E
- Z -. Custos .-> G
- Y -. Retenção .-> B
-```
+[![Data Lake + Data Warehouse — arquitetura de referência](../../assets/diagrams/data-lake-warehouse.svg)](../../assets/diagrams/data-lake-warehouse.svg)
+
+*Clique no diagrama para abrir em tamanho integral.*
 
 ## Fluxo e decisões técnicas
 

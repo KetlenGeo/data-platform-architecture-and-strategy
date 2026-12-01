@@ -8,54 +8,11 @@ Uma operação fictícia recebe arquivos em horários imprevisíveis. Hipótese:
 
 ## Arquitetura ponta a ponta
 
-Setas contínuas representam fluxos de dados ou comandos; tracejadas representam vínculos de controle, metadados ou telemetria. Controles transversais aplicam-se ao pipeline, não apenas aos vínculos exemplificados.
+As setas horizontais representam o fluxo principal. Os painéis superiores descrevem o controle de execução; os inferiores resumem controles aplicáveis a todo o pipeline.
 
-```mermaid
-flowchart TB
- subgraph Control["Plano de controle"]
- S0[S3 Landing] --> EV[EventBridge]
- EV --> SQ[SQS]
- SQ --> L[Lambda: validação de evento]
- SQ --> DLQ[DLQ / falhas de consumo]
- L --> D[(DynamoDB: reserva condicional e estado)]
- L --> SF[Step Functions: orquestração]
- SF --> J[Glue Jobs]
- SF --> U[Atualização condicionada de estado]
- U --> D
- R[EventBridge Scheduler] --> RC[Lambda: reconciliação de estados]
- RC --> D
- end
- subgraph Data["Plano de dados"]
- F[Fontes] --> S0
- S0 --> B[(S3 Bronze)]
- B --> P[Glue Spark: normalização]
- P --> S[(S3 Silver)]
- S --> Q[Glue Spark: qualidade e publicação]
- Q -->|Aprovado| G[(S3 Gold / Parquet)]
- Q -->|Rejeitado| X[(Quarentena)]
- G -. Registro Gold .-> C[Glue Data Catalog / Crawler]
- G --> A[Athena workgroup]
- C -. Metadados .-> A
- A --> BI[Consumo]
- end
- J -. Executa .-> P
- J -. Executa .-> Q
- Q -. Resultado .-> SF
- subgraph Ops["Controles transversais"]
- H[CloudWatch: métricas e logs] --> N[SNS / alertas]
- AU[(Auditoria de lote)]
- K[IAM / KMS / Secrets Manager]
- Z[Budgets / Cost Explorer / tags]
- Y[S3 Lifecycle]
- end
- L -. Telemetria .-> H
- J -. Telemetria .-> H
- DLQ -. Alerta .-> N
- D -. Eventos de estado .-> AU
- K -. Acesso restrito .-> G
- Z -. Custos .-> J
- Y -. Retenção .-> B
-```
+[![Data Lake serverless — arquitetura de referência](../../assets/diagrams/serverless-data-lake.svg)](../../assets/diagrams/serverless-data-lake.svg)
+
+*Clique no diagrama para abrir em tamanho integral.*
 
 ## Fluxo e decisões técnicas
 
